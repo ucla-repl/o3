@@ -1,0 +1,4 @@
+source,target
+Posts(t16),PostHistory(t15)
+Posts(t0),Posts(t16)
+Users(t29),Users(t1)

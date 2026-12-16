@@ -1,0 +1,5 @@
+source,target
+Users(t0),Posts(t2)
+Users(t0),Posts(t9)
+Users(t0),Badges(t1)
+Posts(t9),PostHistory(t16)

@@ -1,0 +1,4 @@
+source,target
+Users(t7),Posts(t0)
+Users(t24),Users(t7)
+LinkTypes(t17),PostLinks(t16)

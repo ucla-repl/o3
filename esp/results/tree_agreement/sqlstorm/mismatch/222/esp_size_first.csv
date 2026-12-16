@@ -1,0 +1,5 @@
+source,target
+PostHistory(t17),Posts(t16)
+PostHistory(t17),Votes(t19)
+Posts(t16),PostTypes(t18)
+Posts(t1),Comments(t2)

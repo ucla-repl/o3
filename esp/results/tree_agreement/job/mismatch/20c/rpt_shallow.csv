@@ -1,0 +1,9 @@
+source,target
+cast_info(t4),movie_keyword(t7)
+cast_info(t4),title(t9)
+cast_info(t4),name(t8)
+cast_info(t4),complete_cast(t0)
+movie_keyword(t7),keyword(t5)
+title(t9),kind_type(t6)
+complete_cast(t0),comp_cast_type(t2)
+complete_cast(t0),comp_cast_type(t1)

@@ -1,0 +1,3 @@
+type,n,rows,values,gen_s,plan_s,exec_s,ns_per_value,count,overflow
+type,n,rows,values,gen_s,plan_s,exec_s,ns_per_value,count,overflow
+star,16200000,30804303841,61584300041,60.292373,0.696516,233.021559,3.78,298527917730093729,1

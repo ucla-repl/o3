@@ -1,0 +1,24 @@
+# one_load EXPLAIN timing (Part 2): Fri Jul  3 03:00:26 PM PDT 2026
+# benchmark: ./benchmark/build_vanilla/run_benchmarks
+# db:        ./generated_databases/n5000_00.duckdb
+# phase=explain repeats=4 timeout=1800s/repeat (process cap 7200s) max_size=1000
+
+n010_00           metric=explain  median=     29.11 ms  runs=[30.18, 29.26, 28.96, 28.96]
+n020_00           metric=explain  median=      9.08 ms  runs=[9.92, 9.10, 9.06, 9.02]
+n030_00           metric=explain  median=     60.84 ms  runs=[63.72, 60.92, 60.66, 60.75]
+n040_00           metric=explain  median=     39.48 ms  runs=[40.95, 39.44, 39.53, 39.34]
+n050_00           metric=explain  median=    124.30 ms  runs=[128.24, 124.34, 123.95, 124.25]
+n060_00           metric=explain  median=    118.77 ms  runs=[122.03, 118.70, 118.74, 118.79]
+n070_00           metric=explain  median=    114.46 ms  runs=[117.33, 114.68, 114.21, 114.24]
+n080_00           metric=explain  median=   1486.76 ms  runs=[1544.81, 1485.53, 1472.39, 1487.98]
+n090_00           metric=explain  median=    394.92 ms  runs=[398.58, 394.33, 394.28, 395.51]
+n100_00           metric=explain  median=    469.55 ms  runs=[475.97, 469.90, 469.20, 468.61]
+n200_00           metric=explain  median=   8148.30 ms  runs=[8190.22, 8147.06, 8118.63, 8149.53]
+n300_00           metric=explain  median=   4617.97 ms  runs=[4641.10, 4604.93, 4616.47, 4619.47]
+n400_00           metric=explain  median=  14649.83 ms  runs=[14648.21, 14616.76, 14651.46, 14702.40]
+n500_00           metric=explain  median=  29766.40 ms  runs=[29765.01, 29870.61, 29742.75, 29767.80]
+n600_00           metric=explain  median=  81908.76 ms  runs=[82097.45, 81719.50, 81806.70, 82010.82]
+n700_00           metric=explain  median= 172361.67 ms  runs=[172133.49, 172399.88, 172372.51, 172350.82]
+n800_00           metric=explain  median= 769933.43 ms  runs=[769835.20, 770031.65, 770482.08, 768985.80]
+n900_00           metric=explain  median= 485789.68 ms  runs=[484433.62, 486907.29, 485799.73, 485779.63]
+n1000_00          metric=explain  median=1056425.06 ms  runs=[1346945.59, 1055902.54, 1054379.87, 1056947.59]

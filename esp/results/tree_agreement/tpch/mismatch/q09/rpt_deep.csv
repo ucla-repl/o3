@@ -1,0 +1,4 @@
+source,target
+part(t0),lineitem(t2)
+partsupp(t3),part(t0)
+supplier(t1),partsupp(t3)

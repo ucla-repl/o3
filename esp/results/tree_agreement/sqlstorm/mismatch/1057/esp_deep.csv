@@ -1,0 +1,4 @@
+source,target
+PostHistoryTypes(t17),PostHistory(t16)
+Posts(t0),PostHistory(t16)
+Users(t25),Posts(t24)

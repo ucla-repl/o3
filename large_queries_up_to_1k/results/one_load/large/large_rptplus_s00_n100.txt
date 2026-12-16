@@ -1,0 +1,5 @@
+# large single-query run (rptplus): Thu Jul  2 04:08:00 PM PDT 2026
+# benchmark: ./benchmark/build_rptplus/run_benchmarks
+# db: ./generated_databases/n5000_00.duckdb
+# variant=rptplus size=100 seed=0 phase=exec repeats=1 timeout=0s
+

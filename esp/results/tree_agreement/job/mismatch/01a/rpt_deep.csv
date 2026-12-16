@@ -1,0 +1,4 @@
+source,target
+movie_info_idx(t3),movie_companies(t2)
+info_type(t1),movie_info_idx(t3)
+company_type(t0),movie_companies(t2)

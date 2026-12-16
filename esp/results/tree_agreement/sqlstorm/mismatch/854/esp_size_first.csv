@@ -1,0 +1,5 @@
+source,target
+Posts(t16),PostLinks(t18)
+Posts(t16),Posts(t25)
+Posts(t16),Comments(t17)
+Posts(t1),Votes(t2)

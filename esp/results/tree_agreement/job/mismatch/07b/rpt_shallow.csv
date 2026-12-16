@@ -1,0 +1,8 @@
+source,target
+cast_info(t1),title(t7)
+cast_info(t1),aka_name(t0)
+cast_info(t1),name(t5)
+cast_info(t1),person_info(t6)
+cast_info(t1),movie_link(t4)
+person_info(t6),info_type(t2)
+movie_link(t4),link_type(t3)

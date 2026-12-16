@@ -1,0 +1,3 @@
+source,target
+VoteTypes(t23),Votes(t22)
+Posts(t0),Votes(t22)

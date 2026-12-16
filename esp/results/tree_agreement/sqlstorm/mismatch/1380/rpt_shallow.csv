@@ -1,0 +1,4 @@
+source,target
+Posts(t21),Users(t0)
+Posts(t21),Users(t28)
+Posts(t21),Posts(t1)

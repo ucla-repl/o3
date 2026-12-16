@@ -1,0 +1,3 @@
+source,target
+Votes(t1),Posts(t2)
+PostHistory(t11),Posts(t10)

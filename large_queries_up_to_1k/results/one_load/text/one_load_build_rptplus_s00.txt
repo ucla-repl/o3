@@ -1,0 +1,24 @@
+# one_load Build() timing (Part 1): Fri Jul  3 01:37:55 PM PDT 2026
+# benchmark: ./benchmark/build_rptplus/run_benchmarks
+# db:        ./generated_databases/n5000_00.duckdb
+# phase=build repeats=4 timeout=1800s/repeat (process cap 7200s) max_size=1000
+
+n010_00           metric=build    build_median=      62.0 us  build_runs=[102, 63, 61, 60]
+n020_00           metric=build    build_median=     138.5 us  build_runs=[182, 138, 139, 135]
+n030_00           metric=build    build_median=     488.0 us  build_runs=[554, 490, 486, 486]
+n040_00           metric=build    build_median=     553.5 us  build_runs=[600, 552, 555, 545]
+n050_00           metric=build    build_median=     917.5 us  build_runs=[964, 917, 901, 918]
+n060_00           metric=build    build_median=    1251.5 us  build_runs=[1317, 1253, 1250, 1250]
+n070_00           metric=build    build_median=    1637.5 us  build_runs=[1689, 1640, 1635, 1631]
+n080_00           metric=build    build_median=    3214.5 us  build_runs=[3636, 3210, 3202, 3219]
+n090_00           metric=build    build_median=    2895.0 us  build_runs=[2955, 2875, 2892, 2898]
+n100_00           metric=build    build_median=    3284.0 us  build_runs=[3336, 3288, 3280, 3274]
+n200_00           metric=build    build_median=   19758.5 us  build_runs=[19707, 19714, 19803, 20049]
+n300_00           metric=build    build_median=   61843.5 us  build_runs=[61864, 61823, 62382, 61670]
+n400_00           metric=build    build_median=  153847.0 us  build_runs=[153847, 153847, 153827, 154078]
+n500_00           metric=build    build_median=  296643.0 us  build_runs=[293411, 297930, 296605, 296681]
+n600_00           metric=build    build_median=  517032.5 us  build_runs=[515087, 524854, 517598, 516467]
+n700_00           metric=build    build_median=  933980.0 us  build_runs=[925987, 933875, 934085, 944366]
+n800_00           metric=build    build_median= 1495502.5 us  build_runs=[1495104, 1515267, 1495666, 1495339]
+n900_00           metric=build    build_median= 2067377.5 us  build_runs=[2052721, 2082646, 2061612, 2073143]
+n1000_00          metric=build    build_median= 3100983.0 us  build_runs=[3111604, 3089318, 3095534, 3106432]

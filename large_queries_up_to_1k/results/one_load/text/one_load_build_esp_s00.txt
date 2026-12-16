@@ -1,0 +1,24 @@
+# one_load Build() timing (Part 1): Fri Jul  3 03:00:05 PM PDT 2026
+# benchmark: ./benchmark/build_esp/run_benchmarks
+# db:        ./generated_databases/n5000_00.duckdb
+# phase=build repeats=4 timeout=1800s/repeat (process cap 7200s) max_size=1000
+
+n010_00           metric=build    build_median=      35.5 us  build_runs=[76, 37, 34, 34]
+n020_00           metric=build    build_median=      98.0 us  build_runs=[142, 97, 99, 89]
+n030_00           metric=build    build_median=     113.5 us  build_runs=[161, 119, 108, 107]
+n040_00           metric=build    build_median=     168.0 us  build_runs=[205, 170, 164, 166]
+n050_00           metric=build    build_median=     210.0 us  build_runs=[248, 213, 204, 207]
+n060_00           metric=build    build_median=     234.0 us  build_runs=[277, 236, 232, 231]
+n070_00           metric=build    build_median=     318.5 us  build_runs=[354, 313, 324, 302]
+n080_00           metric=build    build_median=     342.0 us  build_runs=[376, 343, 336, 341]
+n090_00           metric=build    build_median=     388.5 us  build_runs=[435, 385, 392, 380]
+n100_00           metric=build    build_median=     434.5 us  build_runs=[492, 447, 422, 419]
+n200_00           metric=build    build_median=    1109.5 us  build_runs=[1170, 1099, 1120, 1093]
+n300_00           metric=build    build_median=    1982.5 us  build_runs=[2127, 1986, 1979, 1979]
+n400_00           metric=build    build_median=    2910.0 us  build_runs=[2940, 2892, 2867, 2928]
+n500_00           metric=build    build_median=    4032.5 us  build_runs=[4055, 3985, 4043, 4022]
+n600_00           metric=build    build_median=    5528.5 us  build_runs=[5572, 5487, 5512, 5545]
+n700_00           metric=build    build_median=    6886.5 us  build_runs=[6890, 6787, 6961, 6883]
+n800_00           metric=build    build_median=    8727.5 us  build_runs=[8850, 8918, 8605, 8547]
+n900_00           metric=build    build_median=   10805.5 us  build_runs=[10681, 10940, 10930, 10598]
+n1000_00          metric=build    build_median=   13288.5 us  build_runs=[13378, 13142, 13199, 15340]

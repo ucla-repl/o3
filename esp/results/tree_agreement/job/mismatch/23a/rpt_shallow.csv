@@ -1,0 +1,11 @@
+source,target
+movie_info(t8),movie_keyword(t9)
+movie_info(t8),movie_companies(t7)
+movie_info(t8),title(t10)
+movie_info(t8),complete_cast(t0)
+movie_info(t8),info_type(t4)
+movie_keyword(t9),keyword(t5)
+movie_companies(t7),company_name(t2)
+movie_companies(t7),company_type(t3)
+title(t10),kind_type(t6)
+complete_cast(t0),comp_cast_type(t1)

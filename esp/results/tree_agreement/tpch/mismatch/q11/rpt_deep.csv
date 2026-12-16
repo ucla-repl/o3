@@ -1,0 +1,3 @@
+source,target
+nation(t2),supplier(t1)
+nation(t11),supplier(t10)

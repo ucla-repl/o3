@@ -1,0 +1,3 @@
+source,target
+VoteTypes(t10),Votes(t9)
+Users(t0),Votes(t9)

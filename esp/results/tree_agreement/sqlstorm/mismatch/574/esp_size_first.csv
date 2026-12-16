@@ -1,0 +1,7 @@
+source,target
+PostHistory(t14),Posts(t0)
+Posts(t0),Users(t1)
+Posts(t35),Comments(t28)
+Posts(t35),Users(t36)
+Posts(t75),Users(t76)
+Posts(t55),Users(t56)

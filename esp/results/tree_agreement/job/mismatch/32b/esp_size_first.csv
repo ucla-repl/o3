@@ -1,0 +1,6 @@
+source,target
+movie_keyword(t2),movie_link(t3)
+movie_keyword(t2),title(t4)
+movie_keyword(t2),keyword(t0)
+movie_link(t3),link_type(t1)
+movie_link(t3),title(t5)

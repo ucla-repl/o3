@@ -1,0 +1,7 @@
+source,target
+Posts(t0),Posts(t7)
+Posts(t0),Posts(t17)
+Posts(t7),Votes(t10)
+Posts(t7),Badges(t9)
+Posts(t7),Users(t8)
+Posts(t17),Votes(t18)

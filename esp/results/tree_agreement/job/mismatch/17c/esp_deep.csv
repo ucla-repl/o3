@@ -1,0 +1,7 @@
+source,target
+movie_keyword(t4),cast_info(t0)
+name(t5),cast_info(t0)
+movie_companies(t3),movie_keyword(t4)
+title(t6),movie_companies(t3)
+company_name(t1),movie_companies(t3)
+keyword(t2),movie_keyword(t4)

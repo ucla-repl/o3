@@ -1,0 +1,4 @@
+source,target
+Votes(t7),VoteTypes(t8)
+Posts(t0),PostHistory(t15)
+PostHistory(t15),PostHistoryTypes(t16)

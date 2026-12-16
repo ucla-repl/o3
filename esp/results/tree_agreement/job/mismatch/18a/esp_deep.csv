@@ -1,0 +1,7 @@
+source,target
+movie_info(t3),Unknown(t0)
+name(t5),Unknown(t0)
+title(t6),movie_info(t3)
+movie_info_idx(t4),title(t6)
+info_type(t1),movie_info(t3)
+info_type(t2),movie_info_idx(t4)

@@ -1,0 +1,4 @@
+source,target
+Users(t1),Votes(t9)
+Users(t0),Users(t1)
+VoteTypes(t10),Votes(t9)

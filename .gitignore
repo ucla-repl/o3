@@ -1,0 +1,86 @@
+# =============================================================================
+# Consolidated .gitignore for the oooj repository.
+#
+# Covers shared junk plus the three subprojects. Third-party code is fetched
+# by the setup.sh scripts into esp/duckdb/ and
+# extra_large_up_to_10M/adaptivelindp/; both checkouts are ignored here.
+#
+# Note: committed result figures and the committed one-load queries
+# (large_queries_up_to_1k/one_load/) are kept on purpose and intentionally
+# NOT ignored here. The generator's intermediate outputs (generated_*/) are
+# regenerated on demand and ignored.
+# =============================================================================
+
+# --- OS / editor / tool state ---
+.DS_Store
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+.claude/
+*.sublime-workspace
+*.sublime-project
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+ENV/
+.mypy_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# --- Compiled objects / libraries ---
+*.o
+*.lo
+*.a
+*.so
+*.dylib
+*.dll
+
+# --- CMake / generic build output (any subproject) ---
+build/
+cmake-build-*/
+CMakeUserPresets.json
+
+# --- DuckDB databases (regenerated; never committed) ---
+*.duckdb
+*.duckdb.wal
+
+# =============================================================================
+# esp/   (§7, §8.1 — ESP; RPT+ / DuckDB are fetched by esp/setup.sh)
+# =============================================================================
+esp/duckdb/
+
+# Baseline checkouts placed next to the subprojects (see
+# large_queries_up_to_1k/README.md)
+/rpt+/
+/duckdb1.3/
+
+# =============================================================================
+# large_queries_up_to_1k/   (§8.2, §8.4 — planning-time scalability)
+# =============================================================================
+large_queries_up_to_1k/generated_databases/
+large_queries_up_to_1k/generated_queries_json/
+large_queries_up_to_1k/generated_join_trees/
+large_queries_up_to_1k/generated_sql/
+large_queries_up_to_1k/benchmark/build_*/
+large_queries_up_to_1k/graphgen/build/
+large_queries_up_to_1k/logs/*.log
+large_queries_up_to_1k/processing_n1000_00/data/
+large_queries_up_to_1k/processing_n1000_00/data_fresh/
+large_queries_up_to_1k/processing_n1000_00/yannakakis_count
+
+# =============================================================================
+# extra_large_up_to_10M/   (§8.3 — scaling to millions; Adaptive LinDP baseline)
+# =============================================================================
+extra_large_up_to_10M/adaptivelindp/
+extra_large_up_to_10M/compare/bench
+extra_large_up_to_10M/compare/exec
+extra_large_up_to_10M/compare/results/*.done
+extra_large_up_to_10M/compare/results/*.log

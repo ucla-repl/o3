@@ -1,0 +1,24 @@
+# one_load EXPLAIN timing (Part 2): Fri Jul  3 07:47:39 PM PDT 2026
+# benchmark: ./benchmark/build_esp/run_benchmarks
+# db:        ./generated_databases/n5000_00.duckdb
+# phase=explain repeats=4 timeout=1800s/repeat (process cap 7200s) max_size=1000
+
+n010_00           metric=explain  median=      7.83 ms  runs=[8.83, 7.81, 7.79, 7.85]
+n020_00           metric=explain  median=      6.18 ms  runs=[6.93, 6.07, 6.21, 6.15]
+n030_00           metric=explain  median=     16.62 ms  runs=[17.75, 16.76, 16.48, 16.45]
+n040_00           metric=explain  median=     17.04 ms  runs=[18.47, 17.06, 16.93, 17.02]
+n050_00           metric=explain  median=     30.55 ms  runs=[32.57, 30.41, 30.56, 30.54]
+n060_00           metric=explain  median=     42.39 ms  runs=[45.16, 42.14, 42.46, 42.31]
+n070_00           metric=explain  median=     32.56 ms  runs=[34.79, 32.55, 32.55, 32.58]
+n080_00           metric=explain  median=    155.05 ms  runs=[159.43, 166.87, 149.68, 150.66]
+n090_00           metric=explain  median=    126.25 ms  runs=[133.53, 126.06, 126.23, 126.28]
+n100_00           metric=explain  median=    172.69 ms  runs=[183.55, 172.88, 172.49, 171.92]
+n200_00           metric=explain  median=    841.42 ms  runs=[873.52, 840.74, 840.49, 842.10]
+n300_00           metric=explain  median=    559.15 ms  runs=[574.51, 559.21, 559.04, 559.09]
+n400_00           metric=explain  median=   1357.66 ms  runs=[1396.64, 1356.67, 1356.28, 1358.66]
+n500_00           metric=explain  median=   2062.64 ms  runs=[2112.46, 2051.49, 2068.18, 2057.11]
+n600_00           metric=explain  median=   9203.90 ms  runs=[9358.27, 9124.90, 9204.55, 9203.25]
+n700_00           metric=explain  median=   6741.44 ms  runs=[6879.10, 6736.35, 6743.46, 6739.42]
+n800_00           metric=explain  median=  13426.60 ms  runs=[13924.69, 13403.25, 13426.93, 13426.27]
+n900_00           metric=explain  median=  12057.18 ms  runs=[12354.42, 12053.90, 12042.41, 12060.46]
+n1000_00          metric=explain  median=  30154.13 ms  runs=[30914.51, 30168.16, 30140.10, 30119.56]

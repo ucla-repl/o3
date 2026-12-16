@@ -1,0 +1,20 @@
+SELECT count(*) FROM r5
+JOIN r0 ON r5.a293 = r0.a38
+JOIN r13 ON r5.a293 = r13.a73
+JOIN r15 ON r5.a293 = r15.a8
+JOIN r1 ON r5.a293 = r1.a24
+JOIN r17 ON r0.a38 = r17.a77
+JOIN r10 ON r0.a33 = r10.a690
+JOIN r19 ON r13.a73 = r19.a65
+JOIN r18 ON r15.a8 = r18.a20
+JOIN r14 ON r17.a77 = r14.a66
+JOIN r4 ON r17.a77 = r4.a61
+JOIN r2 ON r10.a690 = r2.a24
+JOIN r6 ON r19.a383 = r6.a84
+JOIN r9 ON r19.a65 = r9.a33
+JOIN r11 ON r9.a33 = r11.a10
+JOIN r7 ON r11.a68 = r7.a146
+JOIN r3 ON r7.a146 = r3.a13
+JOIN r8 ON r3.a13 = r8.a93
+JOIN r16 ON r8.a93 = r16.a122
+JOIN r12 ON r8.a93 = r12.a3;

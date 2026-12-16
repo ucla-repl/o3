@@ -1,0 +1,6 @@
+source,target
+lineitem(t2),orders(t1)
+orders(t1),customer(t0)
+customer(t0),supplier(t3)
+customer(t0),nation(t4)
+nation(t4),region(t5)

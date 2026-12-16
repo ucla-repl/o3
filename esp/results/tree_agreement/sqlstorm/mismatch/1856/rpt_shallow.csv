@@ -1,0 +1,4 @@
+source,target
+PostHistory(t22),Posts(t21)
+Posts(t0),Votes(t7)
+Posts(t0),Badges(t14)

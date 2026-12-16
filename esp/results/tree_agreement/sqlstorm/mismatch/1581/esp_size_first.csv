@@ -1,0 +1,6 @@
+source,target
+Posts(t0),Posts(t9)
+Posts(t0),Users(t8)
+Posts(t0),Comments(t17)
+Posts(t0),Users(t7)
+Posts(t9),Votes(t10)

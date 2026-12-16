@@ -1,0 +1,3 @@
+source,target
+Users(t0),Posts(t1)
+Posts(t10),Users(t0)

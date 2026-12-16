@@ -1,0 +1,9 @@
+source,target
+movie_keyword(t7),Unknown(t6)
+movie_companies(t5),movie_keyword(t7)
+title(t8),movie_companies(t5)
+aka_title(t0),title(t8)
+company_name(t1),movie_companies(t5)
+keyword(t4),movie_keyword(t7)
+info_type(t3),Unknown(t6)
+company_type(t2),movie_companies(t5)

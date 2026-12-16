@@ -1,0 +1,7 @@
+source,target
+part(t0),partsupp(t2)
+supplier(t1),partsupp(t2)
+nation(t3),supplier(t1)
+region(t4),nation(t3)
+nation(t13),supplier(t12)
+region(t14),nation(t13)

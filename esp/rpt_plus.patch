@@ -1,0 +1,338 @@
+diff --git a/scripts/run_benchmark.py b/scripts/run_benchmark.py
+index a490062..c547c4e 100644
+--- a/scripts/run_benchmark.py
++++ b/scripts/run_benchmark.py
+@@ -2,6 +2,7 @@ import argparse
+ import os
+ import subprocess
+ import re
++import time
+ 
+ parser = argparse.ArgumentParser(description='Run a full benchmark using the CLI and report the results.')
+ parser.add_argument('--shell', action='store', help='Path to the CLI', default='build/reldebug/duckdb')
+@@ -9,38 +10,83 @@ parser.add_argument('--database', action='store', help='Path to the database fil
+ parser.add_argument(
+     '--queries', action='store', help='Path to the list of queries to run (e.g. benchmark/clickbench/queries)'
+ )
+-parser.add_argument('--nrun', action='store', help='The number of runs', default=3)
++parser.add_argument('--nrun', action='store', type=int, help='The number of runs', default=3)
++parser.add_argument('--timeout', action='store', type=float, default=10.0,
++                    help='Per-query timeout in seconds (default: 10). Use 0 to disable.')
++parser.add_argument('--cpus', action='store', help='CPU range to pin via taskset (e.g. 0-7)', default=None)
++parser.add_argument('--threads', action='store', type=int, help='DuckDB thread count (SET threads=N)', default=None)
++parser.add_argument('--set', action='append', default=[], dest='set_options', metavar='STMT',
++                    help="DuckDB SET statement to run before each query (repeatable), "
++                         "e.g. --set \"disabled_optimizers='join_order'\".")
++parser.add_argument('--progress-file', action='store', default=None, metavar='PATH',
++                    help='Track progress in PATH, rewritten every 5%% of the sweep. Names the query the '
++                         'interval started on, so a stalled run is visible without attaching to the log.')
+ 
+ args = parser.parse_args()
+ 
+-queries = os.listdir(args.queries)
+-queries.sort()
++queries = sorted(q for q in os.listdir(args.queries) if 'load.sql' not in q)
++total = len(queries)
++width = len(str(total))
++progress_every = max(1, total // 20)  # ~5% of the sweep
+ ran_queries = []
+ timings = []
+-for q in queries:
+-    if 'load.sql' in q:
+-        continue
+-    command = [args.shell, args.database]
++skipped = []
++started = time.monotonic()
++
++taskset_prefix = ['taskset', '-c', args.cpus] if args.cpus else []
++thread_pragma = ['-c', f'SET threads={args.threads}'] if args.threads else []
++
++
++def write_progress(state, done, current=None):
++    """Rewrite the progress file. Called between queries, never while one is timed."""
++    if not args.progress_file:
++        return
++    fields = [f'state={state}', f'done={done}/{total}', f'ok={len(ran_queries)}',
++              f'skipped={len(skipped)}', f'elapsed={time.monotonic() - started:.1f}s']
++    if current:
++        fields.append(f'current={current}')
++    tmp = f'{args.progress_file}.tmp'
++    with open(tmp, 'w') as f:
++        f.write(' '.join(fields) + '\n')
++    os.replace(tmp, args.progress_file)  # atomic: a reader never sees a half-written line
++
++for idx, q in enumerate(queries, 1):
++    tag = f'[{idx:{width}}/{total}]'
++    if (idx - 1) % progress_every == 0:
++        write_progress('running', idx - 1, current=q)
++    command = taskset_prefix + [args.shell, args.database] + thread_pragma
++    # SET statements run before '.timer on' so they aren't counted as timed runs.
++    for opt in args.set_options:
++        command += ['-c', f'SET {opt};']
+     command += ['-c', '.timer on']
+     for i in range(args.nrun):
+         command += ['-c', '.read ' + os.path.join(args.queries, q)]
+-    res = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
++
++    timeout = args.timeout * args.nrun if args.timeout > 0 else None
++    try:
++        res = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
++    except subprocess.TimeoutExpired:
++        skipped.append(q)
++        print(f"{tag} TIMEOUT: {q}", flush=True)
++        continue
+ 
+     stdout = res.stdout.decode('utf8').strip()
+     stderr = res.stderr.decode('utf8').strip()
+     results = re.findall(r'Run Time \(s\): real (\d+.\d+)', stdout)
+     if res.returncode != 0 or 'Error:\n' in stderr or len(results) != args.nrun:
+-        print("------- Failed to run query -------")
+-        print(q)
+-        print("------- stdout -------")
+-        print(stdout)
+-        print("------- stderr -------")
+-        print(stderr)
+-        exit(1)
++        skipped.append(q)
++        print(f"{tag} SKIP (error): {q}", flush=True)
++        continue
++
+     results = [float(x) for x in results]
+-    print(f"Timings for {q}: " + str(results))
+     ran_queries.append(q)
+-    timings.append(results[1])
++    timings.append(results[-1])
++    print(f"{tag} Timings for {q}: " + str(results), flush=True)
++
++write_progress('done', total)
++
++if skipped:
++    print(f"\nSkipped {len(skipped)} queries (timeout or error): {skipped[:5]}{'...' if len(skipped) > 5 else ''}")
+ 
+ print('')
+ sql_query = 'SELECT UNNEST(['
+diff --git a/src/include/duckdb/optimizer/predicate_transfer/predicate_transfer_optimizer.hpp b/src/include/duckdb/optimizer/predicate_transfer/predicate_transfer_optimizer.hpp
+index 2d53ed5..1904a2b 100644
+--- a/src/include/duckdb/optimizer/predicate_transfer/predicate_transfer_optimizer.hpp
++++ b/src/include/duckdb/optimizer/predicate_transfer/predicate_transfer_optimizer.hpp
+@@ -1,12 +1,17 @@
+ #pragma once
+ 
+-#include "duckdb/optimizer/predicate_transfer/transfer_graph_manager.hpp"
++#include "duckdb/optimizer/esp/esp.hpp"
+ #include "duckdb/planner/operator/logical_create_bf.hpp"
+ #include "duckdb/planner/operator/logical_use_bf.hpp"
+ 
+ namespace duckdb {
+ using BloomFilters = vector<shared_ptr<BloomFilter>>;
+ 
++// Phase 1 (semi-join planning) implementation: ESP, the Efficient Semi-join Planner, the
++// sole planner. It exposes the public surface (context, table_operator_manager,
++// transfer_graph, transfer_order, Build, AddFilterPlan) that Phase 2 consumes.
++using GraphManager = ESP;
++
+ class PredicateTransferOptimizer {
+ public:
+ 	explicit PredicateTransferOptimizer(ClientContext &context) : graph_manager(context) {
+@@ -40,7 +45,7 @@ private:
+ 	static void GetColumnBindingExpression(Expression &expr, vector<BoundColumnRefExpression *> &expressions);
+ 
+ private:
+-	TransferGraphManager graph_manager;
++	GraphManager graph_manager;
+ 
+ 	//! we use a map to record how to modify/update the operators in the query plan.
+ 	std::unordered_map<LogicalOperator *, unique_ptr<LogicalOperator>> forward_stage_modification;
+diff --git a/src/optimizer/CMakeLists.txt b/src/optimizer/CMakeLists.txt
+index 2d128d0..ab5780a 100644
+--- a/src/optimizer/CMakeLists.txt
++++ b/src/optimizer/CMakeLists.txt
+@@ -6,6 +6,7 @@ add_subdirectory(pushdown)
+ add_subdirectory(rule)
+ add_subdirectory(statistics)
+ add_subdirectory(predicate_transfer)
++add_subdirectory(esp)
+ 
+ add_library_unity(
+   duckdb_optimizer
+diff --git a/src/optimizer/filter_combiner.cpp b/src/optimizer/filter_combiner.cpp
+index 9742d23..2202652 100644
+--- a/src/optimizer/filter_combiner.cpp
++++ b/src/optimizer/filter_combiner.cpp
+@@ -113,17 +113,41 @@ void FilterCombiner::GenerateFilters(const std::function<void(unique_ptr<Express
+ 		callback(std::move(filter));
+ 	}
+ 	remaining_filters.clear();
++	// Equivalence classes above this size emit a linear spanning set instead of the full
++	// pairwise clique (see the loop below). Small classes keep the clique so existing plans
++	// are byte-for-byte unchanged.
++	static constexpr idx_t CLIQUE_EMISSION_THRESHOLD = 8;
+ 	// now loop over the equivalence sets
+ 	for (auto &entry : equivalence_map) {
+ 		auto equivalence_set = entry.first;
+ 		auto &entries = entry.second;
+ 		auto &constant_list = constant_values.find(equivalence_set)->second;
+-		// for each entry generate an equality expression comparing to each other
++		// For each entry generate equality expressions connecting the members of the class.
++		// A class of E members is fully described by E-1 equalities (a spanning set), but the
++		// historical behaviour emits all E*(E-1)/2 pairs (a clique). On wide multi-way joins a
++		// single equivalence class can hold many columns, and this quadratic emission -- redone
++		// at every join node during the recursive pushdown -- is the dominant compile-time cost
++		// of filter pushdown. For large classes we therefore emit only a spanning star
++		// (entries[0] = entries[i]); the dropped equalities are logically redundant by
++		// transitivity, and the predicate-transfer / ESP semi-join planning phase rebuilds the
++		// full equivalence closure from the connected spanning set, so the bloom-filter
++		// semi-join reductions are unchanged.
++		const bool emit_spanning_set = entries.size() > CLIQUE_EMISSION_THRESHOLD;
+ 		for (idx_t i = 0; i < entries.size(); i++) {
+-			for (idx_t k = i + 1; k < entries.size(); k++) {
+-				auto comparison = make_uniq<BoundComparisonExpression>(
+-				    ExpressionType::COMPARE_EQUAL, entries[i].get().Copy(), entries[k].get().Copy());
+-				callback(std::move(comparison));
++			if (emit_spanning_set) {
++				// spanning star: connect every member to the representative entries[0]
++				if (i > 0) {
++					auto comparison = make_uniq<BoundComparisonExpression>(
++					    ExpressionType::COMPARE_EQUAL, entries[0].get().Copy(), entries[i].get().Copy());
++					callback(std::move(comparison));
++				}
++			} else {
++				// clique: compare each member to every other member
++				for (idx_t k = i + 1; k < entries.size(); k++) {
++					auto comparison = make_uniq<BoundComparisonExpression>(
++					    ExpressionType::COMPARE_EQUAL, entries[i].get().Copy(), entries[k].get().Copy());
++					callback(std::move(comparison));
++				}
+ 			}
+ 			// for each entry also create a comparison with each constant
+ 			auto lower_index = optional_idx::Invalid();
+diff --git a/src/optimizer/predicate_transfer/predicate_transfer_optimizer.cpp b/src/optimizer/predicate_transfer/predicate_transfer_optimizer.cpp
+index 74807eb..f15a3c1 100644
+--- a/src/optimizer/predicate_transfer/predicate_transfer_optimizer.cpp
++++ b/src/optimizer/predicate_transfer/predicate_transfer_optimizer.cpp
+@@ -1,4 +1,7 @@
+ #include "duckdb/optimizer/predicate_transfer/predicate_transfer_optimizer.hpp"
++#include <chrono>
++#include <cstdlib>
++#include "duckdb/common/exception.hpp"
+ #include "duckdb/planner/operator/logical_get.hpp"
+ #include "duckdb/planner/operator/logical_use_bf.hpp"
+ #include "duckdb/planner/expression/bound_columnref_expression.hpp"
+@@ -11,16 +14,82 @@
+ #include "duckdb/main/client_data.hpp"
+ #include "duckdb/planner/operator/logical_filter.hpp"
+ 
++
++long long g_last_build_us = 0;
++
+ namespace duckdb {
+ 
++// phase 1: semi-join planning (plan for predicate transfer)
+ unique_ptr<LogicalOperator> PredicateTransferOptimizer::PreOptimize(unique_ptr<LogicalOperator> plan) {
++	// Time Build() for external measurement via g_last_build_us.
++	using clock = std::chrono::steady_clock;
++	auto t0 = clock::now();
+ 	graph_manager.Build(*plan);
++	g_last_build_us = std::chrono::duration_cast<std::chrono::microseconds>(clock::now() - t0).count();
++
++	// Optional tree dump: ESP_DUMP_NAME=<prefix> writes <prefix>_deep.csv and
++	// <prefix>_size_first.csv (ESP's deep / size-first trees, which drive RPT+'s
++	// forward / backward stage, i.e. the bottom-up / top-down pass). Off by default, so an
++	// unset env var leaves behavior unchanged (one getenv per Build — negligible).
++	if (auto *name = std::getenv("ESP_DUMP_NAME")) {
++		graph_manager.DumpTrees(string(name));
++	}
++
++	// Benchmark hook: abort right after Build() so the build-timing runs skip the
++	// rest of planning/execution (lets Build() be measured on queries too large to
++	// fully EXPLAIN). The harness recognizes this sentinel message.
++	if (std::getenv("PT_ABORT_AFTER_BUILD"))
++		throw InvalidInputException("predicate_transfer_build_only_abort");
++
+ 	return plan;
+ }
+ 
++// phase 2: execution of semi-joins (predicate transfer)
+ unique_ptr<LogicalOperator> PredicateTransferOptimizer::Optimize(unique_ptr<LogicalOperator> plan) {
+ 	auto &ordered_nodes = graph_manager.transfer_order;
+ 
++#ifdef DEBUG
++	// Phase 1 → Phase 2 contract guardrail. Verify the state Phase 1 was supposed to produce
++	// before we start consuming it; a violation here means Phase 1 is buggy, not Phase 2.
++	auto check_edges = [&](const vector<unique_ptr<GraphEdge>> &edges) {
++		for (auto &e : edges) {
++			// Edge slot must hold a real edge (no nulls left over from construction).
++			D_ASSERT(e);
++			// left/right/return_types are accessed in lockstep by index in GetAllBFsToCreate;
++			// they must be the same length or we'll read out of bounds.
++			D_ASSERT(e->left.size() == e->right.size());
++			D_ASSERT(e->left.size() == e->return_types.size());
++			// Every edge points at another node we'll need to find later when wiring BF plans.
++			D_ASSERT(graph_manager.transfer_graph.count(e->destination) == 1);
++			// filter_plan is the channel Phase 2 itself writes to via AddFilterPlan;
++			// it must start empty or we'd duplicate / re-use stale BF plans.
++			D_ASSERT(e->filter_plan.empty());
++		}
++	};
++	for (auto *op : ordered_nodes) {
++		idx_t id = TableOperatorManager::GetScalarTableIndex(op);
++		// Operators with no scalar table index (e.g. some derived ops) are legitimately skipped
++		// by Phase 2 too — see CreateBloomFilterPlan early-return.
++		if (id == std::numeric_limits<idx_t>::max()) {
++			continue;
++		}
++		// Every scheduled node must have a matching graph node, otherwise Phase 2 silently
++		// drops it and we lose pruning opportunities without any signal.
++		D_ASSERT(graph_manager.transfer_graph.count(id) == 1);
++		// The base table operator is dereferenced for its `type` in GetAllBFsToCreate;
++		// a missing or null entry would crash there.
++		auto base_it = graph_manager.table_operator_manager.table_operators.find(id);
++		D_ASSERT(base_it != graph_manager.table_operator_manager.table_operators.end() && base_it->second);
++
++		// Walk all four edge buckets — both stages, both directions.
++		auto &node = graph_manager.transfer_graph[id];
++		check_edges(node->forward_stage_edges.in);
++		check_edges(node->forward_stage_edges.out);
++		check_edges(node->backward_stage_edges.in);
++		check_edges(node->backward_stage_edges.out);
++	}
++#endif
++
+ 	// **Forward pass**: Process nodes in reverse order (from last to first)
+ 	// - Generate Bloom Filters (BFs) based on predicates
+ 	// - Add BFs to the corresponding edges in the graph
+diff --git a/tools/shell/shell.cpp b/tools/shell/shell.cpp
+index 3b08a46..1e05e99 100644
+--- a/tools/shell/shell.cpp
++++ b/tools/shell/shell.cpp
+@@ -286,7 +286,7 @@ static void endTimer(void) {
+ 		sqlite3_int64 iEnd = timeOfDay();
+ 		struct rusage sEnd;
+ 		getrusage(RUSAGE_SELF, &sEnd);
+-		printf("Run Time (s): real %.3f user %f sys %f\n", (iEnd - iBegin) * 0.001,
++		printf("Run Time (s): real %.8f user %f sys %f\n", (iEnd - iBegin) * 0.000001,
+ 		       timeDiff(&sBegin.ru_utime, &sEnd.ru_utime), timeDiff(&sBegin.ru_stime, &sEnd.ru_stime));
+ 	}
+ }
+@@ -360,7 +360,7 @@ static void endTimer(void) {
+ 		FILETIME ftCreation, ftExit, ftKernelEnd, ftUserEnd;
+ 		sqlite3_int64 ftWallEnd = timeOfDay();
+ 		getProcessTimesAddr(hProcess, &ftCreation, &ftExit, &ftKernelEnd, &ftUserEnd);
+-		printf("Run Time (s): real %.3f user %f sys %f\n", (ftWallEnd - ftWallBegin) * 0.001,
++		printf("Run Time (s): real %.8f user %f sys %f\n", (ftWallEnd - ftWallBegin) * 0.000001,
+ 		       timeDiff(&ftUserBegin, &ftUserEnd), timeDiff(&ftKernelBegin, &ftKernelEnd));
+ 	}
+ }
+diff --git a/tools/sqlite3_api_wrapper/sqlite3_api_wrapper.cpp b/tools/sqlite3_api_wrapper/sqlite3_api_wrapper.cpp
+index 7f31517..ee0b6cf 100644
+--- a/tools/sqlite3_api_wrapper/sqlite3_api_wrapper.cpp
++++ b/tools/sqlite3_api_wrapper/sqlite3_api_wrapper.cpp
+@@ -1428,7 +1428,7 @@ int sqlite3_set_authorizer(sqlite3 *, int (*xAuth)(void *, int, const char *, co
+ // needed in shell timer
+ static int unixCurrentTimeInt64(sqlite3_vfs *NotUsed, sqlite3_int64 *piNow) {
+ 	using namespace std::chrono;
+-	*piNow = (sqlite3_int64)duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
++	*piNow = (sqlite3_int64)duration_cast<microseconds>(system_clock::now().time_since_epoch()).count();
+ 	return SQLITE_OK;
+ }
+ 

@@ -1,0 +1,4 @@
+source,target
+Posts(t1),Votes(t16)
+VoteTypes(t17),Votes(t16)
+Users(t0),Posts(t1)

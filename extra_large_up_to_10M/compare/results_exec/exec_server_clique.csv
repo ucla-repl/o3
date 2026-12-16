@@ -1,0 +1,3 @@
+type,n,rows,values,gen_s,plan_s,exec_s,ns_per_value,count,overflow
+type,n,rows,values,gen_s,plan_s,exec_s,ns_per_value,count,overflow
+clique,16200000,61584303841,61584303841,59.105103,0.516184,461.941036,7.50,1629490281468039868,1

@@ -1,0 +1,8 @@
+source,target
+Posts(t0),PostLinks(t16)
+Posts(t0),Posts(t26)
+Posts(t0),Users(t7)
+Posts(t0),Users(t8)
+Posts(t0),Users(t24)
+Posts(t0),Votes(t25)
+PostLinks(t16),LinkTypes(t17)

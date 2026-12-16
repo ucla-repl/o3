@@ -1,0 +1,4 @@
+source,target
+Posts(t8),Comments(t9)
+Posts(t8),Votes(t10)
+Badges(t0),Users(t7)

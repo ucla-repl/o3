@@ -1,0 +1,5 @@
+source,target
+Users(t0),Posts(t1)
+Posts(t1),Comments(t22)
+Posts(t1),Unknown(t15)
+Posts(t1),Votes(t8)
