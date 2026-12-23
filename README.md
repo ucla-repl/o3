@@ -1,6 +1,7 @@
 # Optimal Optimization of Optimal Joins
 
-Code and experiments for the paper *Optimal Optimization of Optimal Joins*.
+Code and experiments for the paper
+[*Optimal Optimization of Optimal Joins*](https://arxiv.org/abs/2612.27524v1).
 
 The paper introduces **O₃**, a linear-time algorithm that constructs an optimal join
 tree — the *size-first tree* — for semi-join planning, together with a log-linear
